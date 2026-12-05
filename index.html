@@ -466,7 +466,7 @@
 
   /* ───────── 편지지 모달 ───────── */
   .letter-overlay{
-    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;
     padding:20px 14px;overflow-y:auto;
     background:rgba(42,41,37,.4);
     backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
@@ -1061,6 +1061,7 @@ function renderDays(){
 const state = {kw:'전체', type:'전체', rec:false};
 const SHELF_EMPTY_DEFAULT = '<b>아직 이 자리의 서가는 비어 있습니다</b>\n      다른 키워드나 유형을 눌러 보세요.';
 const SHELF_EMPTY_REC = '<b>아직 곁에 놓인 책이 없습니다</b>\n      첫 책을 건네 주시겠어요?';
+const SHELF_EMPTY_REC_NARROW = '<b>이 자리엔 아직 곁에 놓인 책이 없습니다</b>\n      다른 유형을 눌러 보세요.';
 function applyFilters(){
   const cards = Array.from(document.querySelectorAll('#cards .card'));
   let n = 0;
@@ -1077,7 +1078,9 @@ function applyFilters(){
   document.getElementById('shelf-count').textContent = n;
   const emptyEl = document.getElementById('shelf-empty');
   emptyEl.hidden = n !== 0;
-  emptyEl.innerHTML = state.rec ? SHELF_EMPTY_REC : SHELF_EMPTY_DEFAULT;
+  const wideOpen = state.kw === '전체' && state.type === '전체';
+  emptyEl.innerHTML = !state.rec ? SHELF_EMPTY_DEFAULT
+    : (wideOpen ? SHELF_EMPTY_REC : SHELF_EMPTY_REC_NARROW);
 }
 
 function bindChips(id, key){
