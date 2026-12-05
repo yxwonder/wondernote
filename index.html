@@ -413,6 +413,151 @@
     padding-top:4px;
   }
 
+  /* ───────── 함께 읽고 싶은 책 · 편지지 ───────── */
+  .f-sep{
+    width:1px;height:15px;background:var(--line);flex:0 0 1px;margin:0 5px;
+  }
+  .chip.rec[aria-pressed="true"]{
+    background:var(--purple);border-color:var(--purple);color:#F7F4EE;
+  }
+  .chip.rec .rn{font-family:var(--sans);font-size:10.5px;opacity:.8;margin-left:2px}
+  .chip.rec[data-empty="true"]{opacity:.72}
+
+  .invite{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+  .invite-btn{
+    appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--serif);font-size:13.5px;letter-spacing:-.01em;color:var(--green);
+    background:var(--paper-deep);border:1px solid var(--line);border-radius:1px;
+    padding:9px 15px 9px 13px;transition:all .16s ease;
+    box-shadow:0 1px 0 rgba(31,53,46,.04);
+  }
+  .invite-btn:hover{background:var(--green);border-color:var(--green);color:var(--paper)}
+  .invite-btn .pen{display:inline-flex;width:14px;height:14px;flex:none}
+  .invite-btn .pen svg{display:block;width:14px;height:14px}
+  .invite-cap{
+    font-family:var(--sans);font-weight:300;font-size:11.5px;color:var(--sepia);
+  }
+  @media(max-width:520px){.invite-cap{display:none}}
+
+  .reader{margin:16px 0 0;border-top:1px solid var(--line-soft);padding-top:13px}
+  .reader-h{
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--sepia);margin-bottom:11px;
+  }
+  .rec{margin:0 0 12px}
+  .rec:last-child{margin-bottom:0}
+  .rec-title{
+    margin:0;font-family:var(--serif);font-weight:500;font-size:14.5px;
+    line-height:1.55;color:var(--ink);letter-spacing:-.02em;
+  }
+  .rec-author{
+    font-family:var(--sans);font-weight:300;font-size:11.5px;letter-spacing:-.01em;
+    color:var(--sepia);margin-left:4px;
+  }
+  .rec-note{
+    margin:4px 0 0;font-family:var(--serif);font-style:italic;
+    font-size:13px;line-height:1.75;color:var(--ink-soft);letter-spacing:-.01em;
+  }
+  .rec-who{
+    margin:5px 0 0;font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;
+    color:var(--sepia);
+  }
+  .rec-who::before{content:"— ";opacity:.7}
+
+  /* ───────── 편지지 모달 ───────── */
+  .letter-overlay{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    padding:20px 14px;overflow-y:auto;
+    background:rgba(42,41,37,.4);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .letter-overlay[hidden]{display:none}
+  .letter{
+    position:relative;width:100%;max-width:520px;margin:auto;
+    background:var(--card);border:1px solid var(--line);
+    box-shadow:0 20px 54px rgba(31,53,46,.22);
+    padding:32px 22px 24px;
+    background-image:linear-gradient(180deg, rgba(241,237,227,.6), rgba(252,250,245,0) 130px);
+  }
+  @media(min-width:600px){.letter{padding:40px 40px 30px}}
+  .letter::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--green);opacity:.9}
+  .letter-x{
+    position:absolute;right:8px;top:10px;appearance:none;background:none;border:0;cursor:pointer;
+    width:32px;height:32px;line-height:1;font-size:13px;color:var(--sepia);border-radius:50%;
+    transition:color .16s ease,background .16s ease;
+  }
+  .letter-x:hover{color:var(--green);background:rgba(221,214,200,.4)}
+  .letter-mark{
+    margin:0;font-family:var(--sans);font-size:9.5px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--sepia);
+  }
+  .letter-title{
+    margin:14px 0 0;font-family:var(--serif);font-weight:500;
+    font-size:clamp(19px,5.2vw,23px);line-height:1.5;letter-spacing:-.02em;color:var(--green);
+  }
+  .letter-sub{
+    margin:9px 0 0;font-family:var(--sans);font-weight:300;
+    font-size:12.5px;line-height:1.85;color:var(--ink-soft);
+  }
+  .letter-rule{height:0;border:0;border-top:1px solid var(--line);margin:20px 0 0}
+  .lf{margin:20px 0 0}
+  .lf label{
+    display:block;font-family:var(--sans);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--sepia);margin:0 0 5px;
+  }
+  .lf .opt,.lf .req{
+    font-family:var(--sans);font-size:9px;letter-spacing:.08em;color:#A79E8A;
+    text-transform:none;margin-left:5px;
+  }
+  .lf .req{color:var(--green-soft)}
+  .lf input,.lf textarea,.lf select{
+    width:100%;appearance:none;background:transparent;
+    border:0;border-bottom:1px dotted #CCC4B3;border-radius:0;
+    padding:5px 2px 7px;font-family:var(--serif);font-size:15px;line-height:1.6;color:var(--ink);
+  }
+  .lf textarea{
+    border:1px dotted #CCC4B3;border-radius:1px;
+    padding:9px 10px;min-height:82px;resize:vertical;
+    background:rgba(241,237,227,.4);line-height:1.75;font-size:14px;
+  }
+  .lf input::placeholder,.lf textarea::placeholder{
+    color:#A79E8A;font-family:var(--sans);font-weight:300;font-size:12.5px;
+  }
+  .lf input:focus,.lf textarea:focus,.lf select:focus{outline:none;border-color:var(--green)}
+  .lf-sel{position:relative}
+  .lf-sel::after{
+    content:"▾";position:absolute;right:3px;top:50%;transform:translateY(-60%);
+    font-size:9px;color:var(--sepia);pointer-events:none;
+  }
+  .lf-msg{
+    margin:16px 0 0;font-family:var(--sans);font-weight:300;font-size:12px;line-height:1.7;
+    color:#8C5A45;
+  }
+  .lf-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 0}
+  .lf-send{
+    appearance:none;cursor:pointer;font-family:var(--sans);font-size:13px;letter-spacing:.02em;
+    color:var(--paper);background:var(--green);border:1px solid var(--green);border-radius:999px;
+    padding:11px 24px;transition:all .16s ease;
+  }
+  .lf-send:hover{background:var(--green-soft);border-color:var(--green-soft)}
+  .lf-send[disabled]{opacity:.55;cursor:default}
+  .lf-cancel{
+    appearance:none;background:none;border:0;cursor:pointer;padding:0 0 2px;
+    font-family:var(--sans);font-weight:300;font-size:12px;color:var(--sepia);
+    border-bottom:1px solid var(--line);
+  }
+  .lf-cancel:hover{color:var(--green);border-bottom-color:var(--green)}
+  .letter-done{text-align:center;padding:14px 4px 6px}
+  .letter-done[hidden]{display:none}
+  .done-mark{
+    margin:0;font-size:26px;color:var(--sepia);line-height:1;
+  }
+  .done-title{
+    margin:16px auto 0;max-width:22em;font-family:var(--serif);
+    font-size:clamp(15px,4.2vw,17px);line-height:1.8;letter-spacing:-.02em;color:var(--green);
+  }
+  .letter-done .lf-cancel{display:inline-block;margin:24px 0 0}
+
   /* ───────── footer ───────── */
   footer{margin-top:34px;border-top:1px solid var(--line);padding:26px 0 54px}
   .foot-line{
@@ -488,6 +633,16 @@
       <button class="chip" aria-pressed="false" data-type="에세이">에세이</button>
       <button class="chip" aria-pressed="false" data-type="인문">인문</button>
       <button class="chip" aria-pressed="false" data-type="시">시</button>
+      <span class="f-sep" aria-hidden="true"></span>
+      <button class="chip rec" aria-pressed="false" data-rec="1" data-empty="true">함께 꽂은 책<span class="rn" id="rec-n"></span></button>
+    </div>
+
+    <div class="invite">
+      <button class="invite-btn" id="invite-open" type="button">
+        <span class="pen" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 11.6 2 14l2.4-.6 7.6-7.6-1.8-1.8z"/><path d="m10.2 4.2 1.4-1.4a1.1 1.1 0 0 1 1.6 0l.6.6a1.1 1.1 0 0 1 0 1.6l-1.4 1.4"/></svg></span>
+        함께 읽고 싶은 책 추천하기
+      </button>
+      <span class="invite-cap">당신의 서가에서 오래 머문 책 한 권을 건네주세요.</span>
     </div>
 
     <div class="sec-head">
@@ -539,6 +694,48 @@
 
 </main>
 
+<div class="letter-overlay" id="letter-overlay" hidden>
+  <div class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+    <button class="letter-x" id="letter-close" type="button" aria-label="닫기">✕</button>
+    <p class="letter-mark">Wonder Note · 한 장의 편지</p>
+    <h2 class="letter-title" id="letter-title">성경 한 권과 함께 읽고 싶은 책이 있나요?</h2>
+    <p class="letter-sub">창세기 곁에, 혹은 요한계시록 곁에. 이 서가에 나란히 놓고 싶은 책 한 권을 적어 주세요.</p>
+    <hr class="letter-rule">
+    <form id="letter-form" novalidate>
+      <div class="lf">
+        <label for="lf-bible">성경 한 권</label>
+        <div class="lf-sel"><select id="lf-bible" name="bible"></select></div>
+      </div>
+      <div class="lf">
+        <label for="lf-title">책 제목<span class="req">필수</span></label>
+        <input id="lf-title" name="bookTitle" type="text" maxlength="120" placeholder="예: 어린 왕자" required>
+      </div>
+      <div class="lf">
+        <label for="lf-author">지은이<span class="opt">선택</span></label>
+        <input id="lf-author" name="author" type="text" maxlength="80" placeholder="예: 앙투안 드 생텍쥐페리">
+      </div>
+      <div class="lf">
+        <label for="lf-reason">곁에 놓고 싶은 마음<span class="opt">선택</span></label>
+        <textarea id="lf-reason" name="reason" rows="3" maxlength="400" placeholder="짧은 편지처럼 한두 문장이면 충분합니다."></textarea>
+      </div>
+      <div class="lf">
+        <label for="lf-nick">남길 이름<span class="opt">선택 · 비우면 익명</span></label>
+        <input id="lf-nick" name="nickname" type="text" maxlength="30" placeholder="익명">
+      </div>
+      <p class="lf-msg" id="lf-msg" hidden></p>
+      <div class="lf-actions">
+        <button class="lf-send" id="lf-send" type="submit">편지 보내기</button>
+        <button class="lf-cancel" id="lf-cancel" type="button">조용히 닫기</button>
+      </div>
+    </form>
+    <div class="letter-done" id="letter-done" hidden>
+      <p class="done-mark" aria-hidden="true">✉</p>
+      <p class="done-title">고마워요. 원더가 확인한 뒤 서가에 나란히 꽂아 둘게요.</p>
+      <button class="lf-cancel" id="letter-done-close" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <div class="foot-line">
@@ -555,6 +752,8 @@
 const SHEET_ID = '1eL_QA97mbWT1BksM1UWEBGtsDPAsI7_oriciwwVhMDM';
 const TAB_DAYS = '원더노트_66권';
 const TAB_ARCH = '판교책방_아카이브';
+const TAB_REC = '독자_추천';
+const REC_POST_URL = 'https://script.google.com/macros/s/AKfycbzI9gsRMg5W6IrbEZZNFhdyzJxXfy_AB_xrj5dBIPc7HLoyRvwv4tA3QwRHyxlxpoVz/exec';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 
 /* ── 인라인 기본 데이터 (시트에 닿지 않을 때) ── */
@@ -563,7 +762,10 @@ const FALLBACK_SHELVES = [{"no":1,"name":"와글와글, 사람들이 보고 싶�
 
 let DAYS = FALLBACK_DAYS.slice();
 let SHELVES = FALLBACK_SHELVES.slice();
+let READER_RECS = [];   /* 공개된 독자 추천 {bible, title, author, reason, who} */
 let meta = {days:0, books:0, meetings:0};
+
+const BIBLE_NAMES = FALLBACK_DAYS.map(d => d.book_ko);
 
 /* ── 유틸 ── */
 function esc(s){
@@ -685,9 +887,43 @@ function shelvesFromObjects(objs){
   return Array.from(map.values()).sort((a, b) => a.no - b.no);
 }
 
+/* ── 독자 추천: 성경 이름을 66권 표기로 맞춘다 ── */
+function normBible(v){
+  const s = String(v == null ? '' : v).replace(/\([^)]*\)/g, '').replace(/\s+/g, '').trim();
+  if (!s) return '';
+  const hit = BIBLE_NAMES.find(n => n.replace(/\s+/g, '') === s);
+  return hit || s;
+}
+function isOpenRec(v){
+  const t = String(v == null ? '' : v).trim();
+  return t === '공개' || t.toLowerCase() === 'y' || t.toLowerCase() === 'yes';
+}
+function recsFromRows(rows){
+  const out = [];
+  rowsToObjects(rows).forEach(o => {
+    if (!isOpenRec(o['공개여부'])) return;
+    const bible = normBible(o['성경권']);
+    const title = (o['책제목'] || '').trim();
+    if (!bible || !title) return;
+    out.push({
+      bible: bible,
+      title: title,
+      author: (o['저자'] || '').trim(),
+      reason: (o['추천이유'] || '').trim(),
+      who: (o['남긴이'] || '').trim() || '익명'
+    });
+  });
+  return out;
+}
+async function loadReaderRecs(){
+  try { return recsFromRows(await readCsv(TAB_REC)); } catch (e) {}
+  try { return recsFromRows(await readJsonp(TAB_REC)); } catch (e) {}
+  return null;
+}
+
 /* 시트 → 화면 */
 async function loadSheet(){
-  let days = null, shelves = null, how = '';
+  let days = null, shelves = null, how = '', recs = null;
   const isFile = (location.protocol === 'file:');
 
   /* file:// 은 Origin이 null이라 gviz fetch가 CORS로 막힌다 → 처음부터 JSONP */
@@ -718,6 +954,8 @@ async function loadSheet(){
     if (window.console) console.warn('시트 행을 읽지 못했습니다 → 인라인 기본 데이터로 표시');
     how = '';
   }
+  recs = await loadReaderRecs();
+  if (recs) READER_RECS = recs;
   renderAll();
   setSheetState(how);
 }
@@ -749,6 +987,17 @@ function pairHTML(b){
     '</div>';
 }
 
+function recsHTML(list){
+  return '<div class="reader"><div class="reader-h">함께 놓인 책</div>' +
+    list.map(r => '<div class="rec">' +
+      '<p class="rec-title">' + esc(r.title) +
+        (r.author ? '<span class="rec-author">' + esc(r.author) + '</span>' : '') + '</p>' +
+      (r.reason ? '<p class="rec-note">' + esc(r.reason) + '</p>' : '') +
+      '<p class="rec-who">' + esc(r.who) + '</p>' +
+      '</div>').join('') +
+    '</div>';
+}
+
 function cardHTML(d){
   const voice = d.his_voice ? '<p class="voice"><b>HIS VOICE</b>“' + esc(d.his_voice) + '”</p>' : '';
   const watch = d.shorts_url
@@ -756,13 +1005,15 @@ function cardHTML(d){
     : '';
   const books = (d.books || []).map(pairHTML).join('');
   const types = (d.books || []).map(b => b.type).filter(Boolean).join(' ');
-  return '<article class="card" data-tags="' + esc(d.tags) + '" data-types="' + esc(types) + '" data-day="' + d.day + '">' +
+  const recs = READER_RECS.filter(r => r.bible === d.book_ko);
+  return '<article class="card" data-tags="' + esc(d.tags) + '" data-types="' + esc(types) + '" data-day="' + d.day + '" data-recs="' + recs.length + '">' +
     '<div class="card-top"><span class="stamp">No. ' + pad2(d.day) + '</span>' +
     '<span>Day ' + pad2(d.day) + ' · ' + pad2(d.day) + ' / 66</span></div>' +
     '<h2 class="book">' + esc(d.book_ko) + ' <span class="en">' + esc(d.book_en) + '</span></h2>' +
     (d.question ? '<p class="q">“' + esc(d.question) + '”</p>' : '') +
     voice + watch +
     (books ? '<div class="pairing"><div class="pairing-h">함께 꽂은 책</div>' + books + '</div>' : '') +
+    (recs.length ? recsHTML(recs) : '') +
     '</article>';
 }
 
@@ -783,6 +1034,14 @@ function renderDays(){
   spines.innerHTML = h;
   document.getElementById('spines-cap').textContent = filled.length + ' / 66 · 오늘의 자리';
 
+  /* 함께 꽂은 책 (N) — 지금 화면에 놓인 독자 추천 수 */
+  const recTotal = filled.reduce((n, d) => n + (d.books && d.books.length ? READER_RECS.filter(r => r.bible === d.book_ko).length : 0), 0);
+  const recChip = document.querySelector('#type-filters .chip.rec');
+  if (recChip){
+    recChip.dataset.empty = recTotal ? 'false' : 'true';
+    document.getElementById('rec-n').textContent = recTotal ? ' (' + recTotal + ')' : '';
+  }
+
   const empty = [];
   for (let i = 1; i <= total; i++){
     if (DAYS.some(d => d.day === i && d.books && d.books.length)) continue;
@@ -799,7 +1058,9 @@ function renderDays(){
 }
 
 /* ── 필터 ── */
-const state = {kw:'전체', type:'전체'};
+const state = {kw:'전체', type:'전체', rec:false};
+const SHELF_EMPTY_DEFAULT = '<b>아직 이 자리의 서가는 비어 있습니다</b>\n      다른 키워드나 유형을 눌러 보세요.';
+const SHELF_EMPTY_REC = '<b>아직 곁에 놓인 책이 없습니다</b>\n      첫 책을 건네 주시겠어요?';
 function applyFilters(){
   const cards = Array.from(document.querySelectorAll('#cards .card'));
   let n = 0;
@@ -808,16 +1069,19 @@ function applyFilters(){
     const types = (card.dataset.types || '').split(/\s+/);
     const okKw = state.kw === '전체' || tags.includes(state.kw);
     const okType = state.type === '전체' || types.includes(state.type);
-    const show = okKw && okType;
+    const okRec = !state.rec || Number(card.dataset.recs || 0) > 0;
+    const show = okKw && okType && okRec;
     card.hidden = !show;
     if (show) n++;
   });
   document.getElementById('shelf-count').textContent = n;
-  document.getElementById('shelf-empty').hidden = n !== 0;
+  const emptyEl = document.getElementById('shelf-empty');
+  emptyEl.hidden = n !== 0;
+  emptyEl.innerHTML = state.rec ? SHELF_EMPTY_REC : SHELF_EMPTY_DEFAULT;
 }
 
 function bindChips(id, key){
-  const chips = Array.from(document.querySelectorAll('#' + id + ' .chip'));
+  const chips = Array.from(document.querySelectorAll('#' + id + ' .chip[data-' + key + ']'));
   chips.forEach(c => c.addEventListener('click', () => {
     chips.forEach(x => x.setAttribute('aria-pressed', x === c ? 'true' : 'false'));
     state[key] = c.dataset[key === 'kw' ? 'kw' : 'type'];
@@ -912,6 +1176,120 @@ function renderAll(){
 
 bindChips('keyword-filters', 'kw');
 bindChips('type-filters', 'type');
+
+/* 함께 꽂은 책 (N) 토글 — 유형 필터와 따로 켜고 끈다 */
+const recChipEl = document.querySelector('#type-filters .chip.rec');
+if (recChipEl) recChipEl.addEventListener('click', () => {
+  state.rec = recChipEl.getAttribute('aria-pressed') !== 'true';
+  recChipEl.setAttribute('aria-pressed', state.rec ? 'true' : 'false');
+  applyFilters();
+});
+
+/* ── 편지지 모달 ── */
+const letterOverlay = document.getElementById('letter-overlay');
+const letterForm = document.getElementById('letter-form');
+const letterDone = document.getElementById('letter-done');
+const lfBible = document.getElementById('lf-bible');
+const lfTitle = document.getElementById('lf-title');
+const lfAuthor = document.getElementById('lf-author');
+const lfReason = document.getElementById('lf-reason');
+const lfNick = document.getElementById('lf-nick');
+const lfMsg = document.getElementById('lf-msg');
+const lfSend = document.getElementById('lf-send');
+const inviteOpen = document.getElementById('invite-open');
+let letterReturn = null;
+
+function fillBibleOptions(){
+  if (!lfBible || lfBible.options.length) return;
+  lfBible.innerHTML = BIBLE_NAMES.map((n, i) =>
+    '<option value="' + esc(n) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+}
+function showMsg(text){
+  if (!lfMsg) return;
+  lfMsg.textContent = text || '';
+  lfMsg.hidden = !text;
+}
+function openLetter(){
+  if (!letterOverlay) return;
+  fillBibleOptions();
+  letterReturn = document.activeElement;
+  letterForm.hidden = false;
+  letterDone.hidden = true;
+  showMsg('');
+  letterOverlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { if (lfTitle) lfTitle.focus(); }, 60);
+}
+function closeLetter(){
+  if (!letterOverlay) return;
+  letterOverlay.hidden = true;
+  document.body.style.overflow = '';
+  letterForm.hidden = false;
+  letterDone.hidden = true;
+  letterForm.reset();
+  showMsg('');
+  lfSend.disabled = false;
+  lfSend.textContent = '편지 보내기';
+  if (letterReturn && letterReturn.focus) letterReturn.focus();
+}
+if (inviteOpen) inviteOpen.addEventListener('click', openLetter);
+['letter-close', 'lf-cancel', 'letter-done-close'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', closeLetter);
+});
+if (letterOverlay) letterOverlay.addEventListener('click', e => {
+  if (e.target === letterOverlay) closeLetter();
+});
+document.addEventListener('keydown', e => {
+  if (!letterOverlay || letterOverlay.hidden) return;
+  if (e.key === 'Escape'){ closeLetter(); return; }
+  if (e.key !== 'Tab') return;
+  const focusables = letterOverlay.querySelectorAll('button, [href], input, select, textarea');
+  const list = Array.from(focusables).filter(el => !el.disabled && el.offsetParent !== null);
+  if (!list.length) return;
+  const first = list[0], last = list[list.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+
+if (letterForm) letterForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = lfTitle.value.trim();
+  if (!title){
+    showMsg('책 제목을 한 줄 적어 주시겠어요?');
+    lfTitle.focus();
+    return;
+  }
+  const body = new URLSearchParams({
+    bible: lfBible.value,
+    bookTitle: title,
+    author: lfAuthor.value.trim(),
+    reason: lfReason.value.trim(),
+    nickname: lfNick.value.trim()
+  }).toString();
+  lfSend.disabled = true;
+  lfSend.textContent = '편지 접는 중…';
+  showMsg('');
+  try {
+    await fetch(REC_POST_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body
+    });
+    letterForm.hidden = true;
+    letterDone.hidden = false;
+    lfSend.disabled = false;
+    lfSend.textContent = '편지 보내기';
+    letterForm.reset();
+  } catch (err) {
+    lfSend.disabled = false;
+    lfSend.textContent = '편지 보내기';
+    showMsg('편지가 아직 도착하지 않았어요. 잠시 뒤 다시 한 번 보내 주시겠어요?');
+  }
+});
+
 renderAll();
 loadSheet();
 </script>
