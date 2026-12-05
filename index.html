@@ -878,6 +878,13 @@ function rowsToObjects(rows){
   });
 }
 
+/* 공개여부(T열) — 비어 있거나 Y·yes·공개면 노출, N·no·숨김·비공개·대기면 감춘다 (대소문자·앞뒤 공백 무시) */
+const HIDDEN_MARKS = ['n', 'no', '숨김', '비공개', '대기'];
+function isHiddenRow(v){
+  const t = String(v == null ? '' : v).trim().toLowerCase();
+  return HIDDEN_MARKS.indexOf(t) !== -1;
+}
+
 function dayFromRow(o){
   const day = parseInt(o.day, 10);
   if (!day || !o.book_ko) return null;
@@ -903,7 +910,8 @@ function dayFromRow(o){
     tags: o.tags || '',
     books: books,
     shelf_title: o.my_shelf_title || '',
-    shelf_url: o.my_shelf_url || ''
+    shelf_url: o.my_shelf_url || '',
+    hidden: isHiddenRow(o['공개여부'])
   };
 }
 
@@ -1064,7 +1072,8 @@ function cardHTML(d){
 }
 
 function renderDays(){
-  const filled = DAYS.filter(d => d.books && d.books.length);
+  /* 공개여부로 숨긴 행은 카드·카운트·책등 눈금·남은 자리 어디에도 드러나지 않는다 */
+  const filled = DAYS.filter(d => !d.hidden && d.books && d.books.length);
   document.getElementById('cards').innerHTML = filled.map(cardHTML).join('');
   document.getElementById('shelf-count').textContent = filled.length;
   document.getElementById('tab-n-shelf').textContent = filled.length;
@@ -1074,7 +1083,7 @@ function renderDays(){
   const total = 66;
   let h = '';
   for (let i = 1; i <= total; i++){
-    const on = DAYS.some(d => d.day === i && d.books && d.books.length);
+    const on = DAYS.some(d => !d.hidden && d.day === i && d.books && d.books.length);
     h += '<i class="' + (on ? 'on' : '') + '"></i>';
   }
   spines.innerHTML = h;
@@ -1090,8 +1099,9 @@ function renderDays(){
 
   const empty = [];
   for (let i = 1; i <= total; i++){
-    if (DAYS.some(d => d.day === i && d.books && d.books.length)) continue;
     const d = DAYS.find(x => x.day === i);
+    if (d && d.hidden) continue;
+    if (d && d.books && d.books.length) continue;
     empty.push('<li><span class="no">' + pad2(i) + '</span><span>' + esc(d ? d.book_ko : '') + '</span></li>');
   }
   const pending = document.getElementById('pending');
