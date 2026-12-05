@@ -888,16 +888,17 @@ function isHiddenRow(v){
 function dayFromRow(o){
   const day = parseInt(o.day, 10);
   if (!day || !o.book_ko) return null;
-  const books = [];
+  const shelfBooks = [];   /* 시트에 적힌 책 전부 (숨김 포함) */
   [1,2].forEach(i => {
     const title = o['book' + i + '_title'] || '';
     if (!title) return;
-    books.push({
+    shelfBooks.push({
       type: o['book' + i + '_type'] || '',
       title: title,
       author: o['book' + i + '_author'] || '',
       url: o['book' + i + '_url'] || '',
-      note: o['book' + i + '_note'] || ''
+      note: o['book' + i + '_note'] || '',
+      hidden: isHiddenRow(o['book' + i + '_공개여부'])
     });
   });
   return {
@@ -908,11 +909,19 @@ function dayFromRow(o){
     his_voice: o.his_voice || '',
     shorts_url: o.shorts_url || '',
     tags: o.tags || '',
-    books: books,
+    books: shelfBooks.filter(b => !b.hidden),   /* 화면·유형 필터에는 노출된 책만 */
+    hasBooks: shelfBooks.length > 0,            /* 책이 적힌 자리인지 (둘 다 숨겨도 서가로 남는다) */
     shelf_title: o.my_shelf_title || '',
     shelf_url: o.my_shelf_url || '',
     hidden: isHiddenRow(o['공개여부'])
   };
+}
+
+/* 이 자리가 서가로 놓였는지 — 행 숨김이 아니고 책이 적혀 있으면 (인라인 기본 데이터 호환) */
+function shelfFilled(d){
+  if (!d || d.hidden) return false;
+  const has = (d.hasBooks != null) ? d.hasBooks : !!(d.books && d.books.length);
+  return has;
 }
 
 function shelvesFromObjects(objs){
@@ -1073,7 +1082,7 @@ function cardHTML(d){
 
 function renderDays(){
   /* 공개여부로 숨긴 행은 카드·카운트·책등 눈금·남은 자리 어디에도 드러나지 않는다 */
-  const filled = DAYS.filter(d => !d.hidden && d.books && d.books.length);
+  const filled = DAYS.filter(shelfFilled);
   document.getElementById('cards').innerHTML = filled.map(cardHTML).join('');
   document.getElementById('shelf-count').textContent = filled.length;
   document.getElementById('tab-n-shelf').textContent = filled.length;
@@ -1083,14 +1092,14 @@ function renderDays(){
   const total = 66;
   let h = '';
   for (let i = 1; i <= total; i++){
-    const on = DAYS.some(d => !d.hidden && d.day === i && d.books && d.books.length);
+    const on = DAYS.some(d => d.day === i && shelfFilled(d));
     h += '<i class="' + (on ? 'on' : '') + '"></i>';
   }
   spines.innerHTML = h;
   document.getElementById('spines-cap').textContent = filled.length + ' / 66 · 오늘의 자리';
 
   /* 함께 꽂은 책 (N) — 지금 화면에 놓인 독자 추천 수 */
-  const recTotal = filled.reduce((n, d) => n + (d.books && d.books.length ? READER_RECS.filter(r => r.bible === d.book_ko).length : 0), 0);
+  const recTotal = filled.reduce((n, d) => n + READER_RECS.filter(r => r.bible === d.book_ko).length, 0);
   const recChip = document.querySelector('#type-filters .chip.rec');
   if (recChip){
     recChip.dataset.empty = recTotal ? 'false' : 'true';
@@ -1100,8 +1109,7 @@ function renderDays(){
   const empty = [];
   for (let i = 1; i <= total; i++){
     const d = DAYS.find(x => x.day === i);
-    if (d && d.hidden) continue;
-    if (d && d.books && d.books.length) continue;
+    if (d && (d.hidden || shelfFilled(d))) continue;
     empty.push('<li><span class="no">' + pad2(i) + '</span><span>' + esc(d ? d.book_ko : '') + '</span></li>');
   }
   const pending = document.getElementById('pending');
