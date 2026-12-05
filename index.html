@@ -463,6 +463,33 @@
     color:var(--sepia);
   }
   .rec-who::before{content:"— ";opacity:.7}
+  /* 함께 놓인 책 접기/펼치기 */
+  .rec-more{
+    display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+    transition:grid-template-rows .34s cubic-bezier(.4,0,.2,1),opacity .26s ease,visibility 0s linear .34s;
+  }
+  .rec-more[data-open="true"]{
+    grid-template-rows:1fr;opacity:1;visibility:visible;
+    transition:grid-template-rows .34s cubic-bezier(.4,0,.2,1),opacity .3s ease .04s,visibility 0s;
+  }
+  .rec-more-in{overflow:hidden}
+  .rec-more-in .rec:last-child{margin-bottom:12px}
+  .rec-toggle{
+    appearance:none;background:none;border:0;padding:0;margin:4px 0 0;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--sans);font-weight:300;font-size:11px;letter-spacing:.02em;color:var(--sepia);
+    border-bottom:1px solid transparent;transition:color .16s ease,border-color .16s ease;
+  }
+  .rec-toggle:hover{color:var(--green);border-bottom-color:var(--line)}
+  .rec-toggle:focus-visible{outline:1px dashed #B9AF9B;outline-offset:3px}
+  .rec-toggle-sign{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:13px;height:13px;border:1px solid currentColor;border-radius:50%;
+    font-family:var(--sans);font-size:9px;line-height:1;opacity:.7;
+  }
+  @media(prefers-reduced-motion:reduce){
+    .rec-more,.rec-toggle{transition:none}
+  }
 
   /* ───────── 편지지 모달 ───────── */
   .letter-overlay{
@@ -557,6 +584,8 @@
     font-size:clamp(15px,4.2vw,17px);line-height:1.8;letter-spacing:-.02em;color:var(--green);
   }
   .letter-done .lf-cancel{display:inline-block;margin:24px 0 0}
+  .letter-head[hidden]{display:none}
+  .done-title:focus{outline:none}
 
   /* ───────── footer ───────── */
   footer{margin-top:34px;border-top:1px solid var(--line);padding:26px 0 54px}
@@ -698,9 +727,11 @@
   <div class="letter" role="dialog" aria-modal="true" aria-labelledby="letter-title">
     <button class="letter-x" id="letter-close" type="button" aria-label="닫기">✕</button>
     <p class="letter-mark">Wonder Note · 한 장의 편지</p>
-    <h2 class="letter-title" id="letter-title">성경 한 권과 함께 읽고 싶은 책이 있나요?</h2>
-    <p class="letter-sub">창세기 곁에, 혹은 요한계시록 곁에. 이 서가에 나란히 놓고 싶은 책 한 권을 적어 주세요.</p>
-    <hr class="letter-rule">
+    <div class="letter-head" id="letter-head">
+      <h2 class="letter-title" id="letter-title">성경 한 권과 함께 읽고 싶은 책이 있나요?</h2>
+      <p class="letter-sub">창세기 곁에, 혹은 요한계시록 곁에. 이 서가에 나란히 놓고 싶은 책 한 권을 적어 주세요.</p>
+      <hr class="letter-rule">
+    </div>
     <form id="letter-form" novalidate>
       <div class="lf">
         <label for="lf-bible">성경 한 권</label>
@@ -730,7 +761,7 @@
     </form>
     <div class="letter-done" id="letter-done" hidden>
       <p class="done-mark" aria-hidden="true">✉</p>
-      <p class="done-title">고마워요. 원더가 확인한 뒤 서가에 나란히 꽂아 둘게요.</p>
+      <p class="done-title" id="letter-done-title">고마워요. 원더가 확인한 뒤 서가에 나란히 꽂아 둘게요.</p>
       <button class="lf-cancel" id="letter-done-close" type="button">닫기</button>
     </div>
   </div>
@@ -987,15 +1018,30 @@ function pairHTML(b){
     '</div>';
 }
 
-function recsHTML(list){
-  return '<div class="reader"><div class="reader-h">함께 놓인 책</div>' +
-    list.map(r => '<div class="rec">' +
-      '<p class="rec-title">' + esc(r.title) +
-        (r.author ? '<span class="rec-author">' + esc(r.author) + '</span>' : '') + '</p>' +
-      (r.reason ? '<p class="rec-note">' + esc(r.reason) + '</p>' : '') +
-      '<p class="rec-who">' + esc(r.who) + '</p>' +
-      '</div>').join('') +
+function recItemHTML(r){
+  return '<div class="rec">' +
+    '<p class="rec-title">' + esc(r.title) +
+      (r.author ? '<span class="rec-author">' + esc(r.author) + '</span>' : '') + '</p>' +
+    (r.reason ? '<p class="rec-note">' + esc(r.reason) + '</p>' : '') +
+    '<p class="rec-who">' + esc(r.who) + '</p>' +
     '</div>';
+}
+function recsHTML(list, uid){
+  /* 시트는 append 방식이라 뒤쪽 행이 최신 — 3권 이상이면 최신 2권만 두고 나머지는 접는다 */
+  const folded = list.length > 2;
+  const head = folded ? list.slice(-2).reverse() : list;
+  const rest = folded ? list.slice(0, -2).reverse() : [];
+  let h = '<div class="reader"><div class="reader-h">함께 놓인 책</div>' + head.map(recItemHTML).join('');
+  if (rest.length){
+    const id = 'rec-more-' + uid;
+    const label = '함께 놓인 책 ' + rest.length + '권 더 보기';
+    h += '<div class="rec-more" id="' + id + '" data-open="false"><div class="rec-more-in">' + rest.map(recItemHTML).join('') + '</div></div>' +
+      '<button class="rec-toggle" type="button" aria-expanded="false" aria-controls="' + id + '" data-label="' + esc(label) + '">' +
+        '<span class="rec-toggle-sign" aria-hidden="true">+</span>' +
+        '<span class="rec-toggle-label">' + esc(label) + '</span>' +
+      '</button>';
+  }
+  return h + '</div>';
 }
 
 function cardHTML(d){
@@ -1013,7 +1059,7 @@ function cardHTML(d){
     (d.question ? '<p class="q">“' + esc(d.question) + '”</p>' : '') +
     voice + watch +
     (books ? '<div class="pairing"><div class="pairing-h">함께 꽂은 책</div>' + books + '</div>' : '') +
-    (recs.length ? recsHTML(recs) : '') +
+    (recs.length ? recsHTML(recs, d.day) : '') +
     '</article>';
 }
 
@@ -1180,6 +1226,22 @@ function renderAll(){
 bindChips('keyword-filters', 'kw');
 bindChips('type-filters', 'type');
 
+/* 함께 놓인 책 접기/펼치기 — 카드가 다시 그려져도 살아 있도록 위임 */
+const cardsRoot = document.getElementById('cards');
+if (cardsRoot) cardsRoot.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('.rec-toggle') : null;
+  if (!btn) return;
+  const more = document.getElementById(btn.getAttribute('aria-controls') || '');
+  if (!more) return;
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  more.setAttribute('data-open', open ? 'true' : 'false');
+  const sign = btn.querySelector('.rec-toggle-sign');
+  const label = btn.querySelector('.rec-toggle-label');
+  if (sign) sign.textContent = open ? '−' : '+';
+  if (label) label.textContent = open ? '접기' : (btn.dataset.label || '');
+});
+
 /* 함께 꽂은 책 (N) 토글 — 유형 필터와 따로 켜고 끈다 */
 const recChipEl = document.querySelector('#type-filters .chip.rec');
 if (recChipEl) recChipEl.addEventListener('click', () => {
@@ -1192,6 +1254,9 @@ if (recChipEl) recChipEl.addEventListener('click', () => {
 const letterOverlay = document.getElementById('letter-overlay');
 const letterForm = document.getElementById('letter-form');
 const letterDone = document.getElementById('letter-done');
+const letterHead = document.getElementById('letter-head');
+const letterDialog = letterOverlay ? letterOverlay.querySelector('.letter') : null;
+const letterDoneTitle = document.getElementById('letter-done-title');
 const lfBible = document.getElementById('lf-bible');
 const lfTitle = document.getElementById('lf-title');
 const lfAuthor = document.getElementById('lf-author');
@@ -1212,12 +1277,28 @@ function showMsg(text){
   lfMsg.textContent = text || '';
   lfMsg.hidden = !text;
 }
+/* 편지 쓰기 상태 ↔ 전송 완료 상태 — 완료 때는 상단 질문 헤더를 감춘다 */
+function letterStageForm(){
+  if (letterHead) letterHead.hidden = false;
+  if (letterForm) letterForm.hidden = false;
+  if (letterDone) letterDone.hidden = true;
+  if (letterDialog) letterDialog.setAttribute('aria-labelledby', 'letter-title');
+}
+function letterStageDone(){
+  if (letterHead) letterHead.hidden = true;
+  if (letterForm) letterForm.hidden = true;
+  if (letterDone) letterDone.hidden = false;
+  if (letterDialog) letterDialog.setAttribute('aria-labelledby', 'letter-done-title');
+  if (letterDoneTitle){
+    letterDoneTitle.setAttribute('tabindex', '-1');
+    letterDoneTitle.focus();
+  }
+}
 function openLetter(){
   if (!letterOverlay) return;
   fillBibleOptions();
   letterReturn = document.activeElement;
-  letterForm.hidden = false;
-  letterDone.hidden = true;
+  letterStageForm();
   showMsg('');
   letterOverlay.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1227,8 +1308,7 @@ function closeLetter(){
   if (!letterOverlay) return;
   letterOverlay.hidden = true;
   document.body.style.overflow = '';
-  letterForm.hidden = false;
-  letterDone.hidden = true;
+  letterStageForm();
   letterForm.reset();
   showMsg('');
   lfSend.disabled = false;
@@ -1281,8 +1361,7 @@ if (letterForm) letterForm.addEventListener('submit', async e => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body: body
     });
-    letterForm.hidden = true;
-    letterDone.hidden = false;
+    letterStageDone();
     lfSend.disabled = false;
     lfSend.textContent = '편지 보내기';
     letterForm.reset();
