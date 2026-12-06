@@ -38,7 +38,9 @@
     --line:#DDD6C8;
     --line-soft:#E8E2D5;
     --sepia:#8B8069;
-  --purple:#6B4F7A;
+    --purple:#6B4F7A;
+    --lavender:#D3C3E8;
+    --lavender-line:#B7A3D3;
     --serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",serif;
     --sans:"Noto Sans KR","Apple SD Gothic Neo","Helvetica Neue",sans-serif;
     --max:1080px;
@@ -427,11 +429,12 @@
   .invite-btn{
     appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
     font-family:var(--serif);font-size:13.5px;letter-spacing:-.01em;color:var(--green);
-    background:var(--paper-deep);border:1px solid var(--line);border-radius:1px;
+    background:var(--lavender);border:1px solid var(--lavender-line);border-radius:1px;
     padding:9px 15px 9px 13px;transition:all .16s ease;
     box-shadow:0 1px 0 rgba(31,53,46,.04);
   }
   .invite-btn:hover{background:var(--green);border-color:var(--green);color:var(--paper)}
+  .invite-btn:focus-visible{outline:1px dashed #8E77B5;outline-offset:3px}
   .invite-btn .pen{display:inline-flex;width:14px;height:14px;flex:none}
   .invite-btn .pen svg{display:block;width:14px;height:14px}
   .invite-cap{
