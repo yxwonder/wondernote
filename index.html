@@ -116,9 +116,7 @@
     text-wrap:balance;
   }
   .preface span{display:block}
-  /* 넉넉한 폭에서만 의미 단위로 끊는다 (좁은 화면에서는 자연 흐름) */
-  .preface .desk-only{display:none}
-  @media(min-width:1000px){ .preface .desk-only{display:inline} }
+  /* 의미 단위로 한 줄씩 끊는다 (모든 폭에서 같은 자리). 블록 안은 text-wrap:balance가 고르게 나눠 '바라며.'만 홀로 떨어지지 않는다 */
 
   /* 연표 — 오른쪽 판권지 */
   .tp-side{padding-top:16px}
@@ -435,8 +433,10 @@
         <p class="subtitle">66편의 편지, 그 곁에 놓인 책들</p>
         <p class="preface">
           <span>성경 66권마다 질문 하나를 두고, 그 곁에 책 두 권을 놓았습니다.</span>
-          <span>믿음이 익숙한 사람에게는 다른 문, <br class="desk-only">낯선 사람에게는 첫 문이 되기를 바라며.</span>
-          <span>권 이름을 누르면 두 쪽이 펼쳐집니다 — <br class="desk-only">왼쪽에는 편지가, 오른쪽에는 함께 놓인 책과 함께 놓일 책이.</span>
+          <span>믿음이 익숙한 사람에게는 다른 문,</span>
+          <span>낯선 사람에게는 첫 문이 되기를 바라며.</span>
+          <span>권 이름을 누르면 두 쪽이 펼쳐집니다 —</span>
+          <span>왼쪽에는 편지가, 오른쪽에는 함께 놓인 책과 함께 놓일 책이.</span>
         </p>
       </div>
 
