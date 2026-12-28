@@ -525,6 +525,10 @@ function esc(s){
   return String(s == null ? '' : s)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function safeUrl(u){
+  const s = String(u == null ? '' : u).trim();
+  return /^https?:\/\//i.test(s) ? esc(s) : '';
+}
 function pad2(n){ return String(n).padStart(2,'0'); }
 function testamentOf(no){ return no <= 39 ? TESTAMENTS[0] : TESTAMENTS[1]; }
 
@@ -669,7 +673,8 @@ function recsFromRows(rows){
       title: title,
       author: (o['저자'] || '').trim(),
       reason: (o['추천이유'] || '').trim(),
-      who: (o['남긴이'] || '').trim() || '익명'
+      who: (o['남긴이'] || '').trim() || '익명',
+      link: (o['링크'] || o['url'] || o['link'] || '').trim()
     });
   });
   return out;
@@ -761,10 +766,12 @@ function pairHTML(b){
   '</div>';
 }
 function letterHTML(r){
+  const link = safeUrl(r.link);
   return '<div class="letter">' +
     '<p class="l-t">' + esc(r.title) + (r.author ? '<span class="l-a">' + esc(r.author) + '</span>' : '') + '</p>' +
     (r.reason ? '<p class="l-b">' + esc(r.reason) + '</p>' : '') +
     '<p class="l-who">' + esc(r.who) + '</p>' +
+    (link ? '<a class="p-link" href="' + link + '" target="_blank" rel="noopener noreferrer">알라딘에서 보기 →</a>' : '') +
   '</div>';
 }
 function formHTML(b){
