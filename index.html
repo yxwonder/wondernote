@@ -198,6 +198,7 @@
   }
   .toc-foot span{display:block}
   .toc-foot .preface-gap{display:block;height:.95em}
+  .toc-foot:empty{display:none}
   #rows[aria-busy="true"]{display:none}
   .toc-loading{margin:38px 0 0;font-size:13px;color:var(--sepia);letter-spacing:.02em}
 
@@ -480,7 +481,7 @@
       </div>
       <div id="rows" aria-busy="true"></div>
       <p class="toc-loading" id="toc-loading">목차를 펼치는 중입니다.</p>
-      <p class="toc-foot" id="toc-foot">아직 비어 있는 자리는 다음 편지를 기다립니다.</p>
+      <p class="toc-foot" id="toc-foot"></p>
     </section>
   </main>
 
@@ -916,7 +917,8 @@ function renderAppendix(){
 }
 
 /* ══════════ 표제지 문구 (문구_설정 탭) ══════════ */
-/* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다 */
+/* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다
+   (목차_안내만 예외: 시트에서 비워 두면 화면에서도 비운다) */
 /* 여러 줄 문구: 엔터 또는 | = 줄바꿈(span), 엔터 2번 또는 || = 한 줄 띄우기(preface-gap)
    아이폰 구글 시트 앱에서는 셀 안 엔터가 불편해 | 기호도 함께 받는다
    opts.bold: 줄 안에서 굵게(<b>) 그릴 낱말 — 나오는 곳마다
@@ -992,7 +994,7 @@ function copyFromRows(rows){
   rowsToObjects(rows).forEach(o => {
     const k = (o['항목'] || '').trim();
     const v = (o['문구'] || '').trim();
-    if (k && v) map[k] = v;
+    if (k) map[k] = v;
   });
   return map;
 }
@@ -1029,8 +1031,12 @@ function applyCopy(map){
   if (c2019) renderCopyLines(document.getElementById('chron-2019'), c2019, {bold:['판교책방.']});
   const cNow = map['연표_지금'] || '';
   if (cNow) renderCopyLines(document.getElementById('chron-now'), cNow, {bold:['원더노트']});
-  const foot = map['목차_안내'] || '';
-  if (foot) renderCopyLines(document.getElementById('toc-foot'), foot);
+  if ('목차_안내' in map){
+    const foot = map['목차_안내'] || '';
+    const footEl = document.getElementById('toc-foot');
+    if (foot) renderCopyLines(footEl, foot);
+    else if (footEl) footEl.textContent = '';
+  }
   const apLede = map['부록_안내'] || '';
   if (apLede) renderCopyLines(document.getElementById('ap-lede'), apLede);
 }
