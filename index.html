@@ -913,10 +913,15 @@ function renderAppendix(){
 
 /* ══════════ 표제지 문구 (문구_설정 탭) ══════════ */
 /* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다 */
-/* 여러 줄 문구: 엔터 1번=줄바꿈(span), 엔터 2번(빈 줄)=한 줄 띄우기(preface-gap) */
+/* 여러 줄 문구: 엔터 또는 | = 줄바꿈(span), 엔터 2번 또는 || = 한 줄 띄우기(preface-gap)
+   아이폰 구글 시트 앱에서는 셀 안 엔터가 불편해 | 기호도 함께 받는다 */
 function renderCopyLines(el, text){
   if (!el || !text) return false;
-  const raw = text.replace(/\r\n?/g, '\n').split('\n');
+  const norm = String(text)
+    .replace(/\r\n?/g, '\n')
+    .replace(/\|\|/g, '\n\n')
+    .replace(/\|/g, '\n');
+  const raw = norm.split('\n');
   let a = 0, b = raw.length - 1;
   while (a <= b && raw[a].trim() === '') a++;
   while (b >= a && raw[b].trim() === '') b--;
