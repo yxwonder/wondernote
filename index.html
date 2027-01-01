@@ -138,6 +138,8 @@
   }
   .chron-t{margin:0;font-size:14px;line-height:1.85;color:var(--green);letter-spacing:-.005em}
   .chron-t b{font-weight:500}
+  .chron-t span{display:block}
+  .chron-t .preface-gap{display:block;height:.95em}
 
   /* ───────── 목차 ───────── */
   .toc{margin:66px 0 0}
@@ -194,6 +196,8 @@
   .toc-foot{
     margin:26px 0 0;font-size:12px;color:var(--sepia);letter-spacing:-.005em;
   }
+  .toc-foot span{display:block}
+  .toc-foot .preface-gap{display:block;height:.95em}
   #rows[aria-busy="true"]{display:none}
   .toc-loading{margin:38px 0 0;font-size:13px;color:var(--sepia);letter-spacing:.02em}
 
@@ -914,10 +918,11 @@ function renderAppendix(){
 /* ══════════ 표제지 문구 (문구_설정 탭) ══════════ */
 /* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다 */
 /* 여러 줄 문구: 엔터 또는 | = 줄바꿈(span), 엔터 2번 또는 || = 한 줄 띄우기(preface-gap)
-   아이폰 구글 시트 앱에서는 셀 안 엔터가 불편해 | 기호도 함께 받는다 */
-function renderCopyLines(el, text){
-  if (!el || !text) return false;
-  const norm = String(text)
+   아이폰 구글 시트 앱에서는 셀 안 엔터가 불편해 | 기호도 함께 받는다
+   opts.bold: 줄 안에서 굵게(<b>) 그릴 낱말 — 나오는 곳마다
+   opts.br: 줄 사이를 <br>로 잇는다 (따옴표 장식이 붙는 부제처럼 인라인 흐름이 필요한 곳) */
+function splitCopyLines(text){
+  const norm = String(text == null ? '' : text)
     .replace(/\r\n?/g, '\n')
     .replace(/\|\|/g, '\n\n')
     .replace(/\|/g, '\n');
@@ -925,9 +930,40 @@ function renderCopyLines(el, text){
   let a = 0, b = raw.length - 1;
   while (a <= b && raw[a].trim() === '') a++;
   while (b >= a && raw[b].trim() === '') b--;
-  const lines = raw.slice(a, b + 1);
+  return raw.slice(a, b + 1);
+}
+/* textNode와 <b>만으로 나눠 넣는다 — innerHTML을 쓰지 않아 시트 값이 마크업으로 해석되지 않는다 */
+function appendCopyText(parent, text, boldWords){
+  let rest = text;
+  if (!boldWords || !boldWords.length){ parent.appendChild(document.createTextNode(rest)); return; }
+  while (rest){
+    let at = -1, hit = '';
+    boldWords.forEach(w => {
+      if (!w) return;
+      const k = rest.indexOf(w);
+      if (k !== -1 && (at === -1 || k < at || (k === at && w.length > hit.length))){ at = k; hit = w; }
+    });
+    if (at === -1){ parent.appendChild(document.createTextNode(rest)); return; }
+    if (at > 0) parent.appendChild(document.createTextNode(rest.slice(0, at)));
+    const b = document.createElement('b');
+    b.textContent = hit;
+    parent.appendChild(b);
+    rest = rest.slice(at + hit.length);
+  }
+}
+function renderCopyLines(el, text, opts){
+  if (!el || !text) return false;
+  const lines = splitCopyLines(text);
   if (!lines.some(line => line.trim())) return false;
+  const bold = (opts && opts.bold) || null;
   el.textContent = '';
+  if (opts && opts.br){
+    lines.forEach((line, i) => {
+      if (i > 0) el.appendChild(document.createElement('br'));
+      if (line.trim() !== '') appendCopyText(el, line.trim(), bold);
+    });
+    return true;
+  }
   lines.forEach(line => {
     if (line.trim() === ''){
       const gap = document.createElement('span');
@@ -936,11 +972,20 @@ function renderCopyLines(el, text){
       el.appendChild(gap);
     } else {
       const sp = document.createElement('span');
-      sp.textContent = line.trim();
+      appendCopyText(sp, line.trim(), bold);
       el.appendChild(sp);
     }
   });
   return true;
+}
+/* 공유 카드·검색 설명처럼 한 줄 텍스트가 필요한 곳: | 와 줄바꿈을 공백 하나로 정리 */
+function copyPlainText(text){
+  return String(text == null ? '' : text)
+    .replace(/\r\n?/g, '\n')
+    .replace(/\|+/g, ' ')
+    .replace(/\n+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 function copyFromRows(rows){
   const map = {};
@@ -955,28 +1000,6 @@ function setMetaContent(name, content){
   const el = document.querySelector('meta[name="' + name + '"], meta[property="' + name + '"]');
   if (el) el.setAttribute('content', content);
 }
-function setChronText(id, text, boldRule){
-  if (!text) return;
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = '';
-  if (boldRule === 'start:판교책방.' && text.indexOf('판교책방.') === 0){
-    const b = document.createElement('b'); b.textContent = '판교책방.';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(text.slice('판교책방.'.length)));
-    return;
-  }
-  if (boldRule === 'word:원더노트'){
-    const i = text.indexOf('원더노트');
-    if (i === -1){ el.textContent = text; return; }
-    if (i > 0) el.appendChild(document.createTextNode(text.slice(0, i)));
-    const b = document.createElement('b'); b.textContent = '원더노트';
-    el.appendChild(b);
-    if (i + 4 < text.length) el.appendChild(document.createTextNode(text.slice(i + 4)));
-    return;
-  }
-  el.textContent = text;
-}
 function applyCopy(map){
   const title = map['제목'] || '';
   if (title){
@@ -990,18 +1013,24 @@ function applyCopy(map){
   const sub = map['부제'] || '';
   if (sub){
     const st = document.getElementById('tp-subtitle');
-    if (st) st.textContent = sub;
-    setMetaContent('description', sub + ' — 경이와믿음');
-    setMetaContent('og:description', sub + ' — 경이와믿음');
-    setMetaContent('twitter:description', sub + ' — 경이와믿음');
+    if (st) renderCopyLines(st, sub, {br:true});
+    const subPlain = copyPlainText(sub);
+    if (subPlain){
+      setMetaContent('description', subPlain + ' — 경이와믿음');
+      setMetaContent('og:description', subPlain + ' — 경이와믿음');
+      setMetaContent('twitter:description', subPlain + ' — 경이와믿음');
+    }
   }
   const pref = map['서문'] || '';
   if (pref) renderCopyLines(document.getElementById('tp-preface'), pref);
-  setChronText('chron-2010', map['연표_2010'] || '', null);
-  setChronText('chron-2019', map['연표_2019'] || '', 'start:판교책방.');
-  setChronText('chron-now', map['연표_지금'] || '', 'word:원더노트');
+  const c2010 = map['연표_2010'] || '';
+  if (c2010) renderCopyLines(document.getElementById('chron-2010'), c2010);
+  const c2019 = map['연표_2019'] || '';
+  if (c2019) renderCopyLines(document.getElementById('chron-2019'), c2019, {bold:['판교책방.']});
+  const cNow = map['연표_지금'] || '';
+  if (cNow) renderCopyLines(document.getElementById('chron-now'), cNow, {bold:['원더노트']});
   const foot = map['목차_안내'] || '';
-  if (foot){ const f = document.getElementById('toc-foot'); if (f) f.textContent = foot; }
+  if (foot) renderCopyLines(document.getElementById('toc-foot'), foot);
   const apLede = map['부록_안내'] || '';
   if (apLede) renderCopyLines(document.getElementById('ap-lede'), apLede);
 }
