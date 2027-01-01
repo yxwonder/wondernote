@@ -116,6 +116,7 @@
     text-wrap:balance;
   }
   .preface span{display:block}
+  .preface .preface-gap{display:block;height:.95em}
   /* 의미 단위로 한 줄씩 끊는다 (모든 폭에서 같은 자리). 블록 안은 text-wrap:balance가 고르게 나눠 '바라며.'만 홀로 떨어지지 않는다 */
 
   /* 연표 — 오른쪽 판권지 */
@@ -429,12 +430,13 @@
   <main id="view-index" class="wrap">
     <section class="titlepage">
       <div class="tp-main">
-        <h1>원더노트</h1>
-        <p class="subtitle">66편의 편지, 그 곁에 놓인 책들</p>
-        <p class="preface">
+        <h1 id="tp-title">원더노트</h1>
+        <p class="subtitle" id="tp-subtitle">66편의 편지, 그 곁에 놓인 책들</p>
+        <p class="preface" id="tp-preface">
           <span>성경 66권마다 질문 하나를 두고, 그 곁에 책 두 권을 놓았습니다.</span>
           <span>믿음이 익숙한 사람에게는 다른 문,</span>
           <span>낯선 사람에게는 첫 문이 되기를 바라며.</span>
+          <span class="preface-gap" aria-hidden="true"></span>
           <span>성경 이름을 눌러 보세요.</span>
           <span>다정한 책장이 기다리고 있습니다.</span>
         </p>
@@ -445,15 +447,15 @@
         <div class="chron">
           <div class="chron-row">
             <span class="chron-y">2010</span>
-            <p class="chron-t">해의 마지막 날들을 러브레터로 읽기 시작했습니다.</p>
+            <p class="chron-t" id="chron-2010">해의 마지막 날들을 러브레터로 읽기 시작했습니다.</p>
           </div>
           <div class="chron-row">
             <span class="chron-y">2019</span>
-            <p class="chron-t"><b>판교책방.</b> 책을 놓고 사람들이 모이던 자리, 스물아홉 개의 서가.</p>
+            <p class="chron-t" id="chron-2019"><b>판교책방.</b> 책을 놓고 사람들이 모이던 자리, 스물아홉 개의 서가.</p>
           </div>
           <div class="chron-row">
             <span class="chron-y">지금</span>
-            <p class="chron-t">그 편지와 서가를 한 장의 목차로 옮겼습니다. 이름하여 <b>원더노트</b>.</p>
+            <p class="chron-t" id="chron-now">그 편지와 서가를 한 장의 목차로 옮겼습니다. 이름하여 <b>원더노트</b>.</p>
           </div>
         </div>
       </div>
@@ -474,7 +476,7 @@
       </div>
       <div id="rows" aria-busy="true"></div>
       <p class="toc-loading" id="toc-loading">목차를 펼치는 중입니다.</p>
-      <p class="toc-foot">아직 비어 있는 자리는 다음 편지를 기다립니다.</p>
+      <p class="toc-foot" id="toc-foot">아직 비어 있는 자리는 다음 편지를 기다립니다.</p>
     </section>
   </main>
 
@@ -501,6 +503,7 @@ const SHEET_ID = '1eL_QA97mbWT1BksM1UWEBGtsDPAsI7_oriciwwVhMDM';
 const TAB_DAYS = '원더노트_66권';
 const TAB_ARCH = '판교책방_아카이브';
 const TAB_REC  = '독자_추천';
+const TAB_COPY = '문구_설정';
 const REC_POST_URL = 'https://script.google.com/macros/s/AKfycbzI9gsRMg5W6IrbEZZNFhdyzJxXfy_AB_xrj5dBIPc7HLoyRvwv4tA3QwRHyxlxpoVz/exec';
 
 /* 66권 차례 — 시트를 읽지 못해도 목차는 그대로 선다 */
@@ -908,6 +911,106 @@ function renderAppendix(){
   }).join('');
 }
 
+/* ══════════ 표제지 문구 (문구_설정 탭) ══════════ */
+/* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다 */
+function copyFromRows(rows){
+  const map = {};
+  rowsToObjects(rows).forEach(o => {
+    const k = (o['항목'] || '').trim();
+    const v = (o['문구'] || '').trim();
+    if (k && v) map[k] = v;
+  });
+  return map;
+}
+function setMetaContent(name, content){
+  const el = document.querySelector('meta[name="' + name + '"], meta[property="' + name + '"]');
+  if (el) el.setAttribute('content', content);
+}
+function setChronText(id, text, boldRule){
+  if (!text) return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = '';
+  if (boldRule === 'start:판교책방.' && text.indexOf('판교책방.') === 0){
+    const b = document.createElement('b'); b.textContent = '판교책방.';
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(text.slice('판교책방.'.length)));
+    return;
+  }
+  if (boldRule === 'word:원더노트'){
+    const i = text.indexOf('원더노트');
+    if (i === -1){ el.textContent = text; return; }
+    if (i > 0) el.appendChild(document.createTextNode(text.slice(0, i)));
+    const b = document.createElement('b'); b.textContent = '원더노트';
+    el.appendChild(b);
+    if (i + 4 < text.length) el.appendChild(document.createTextNode(text.slice(i + 4)));
+    return;
+  }
+  el.textContent = text;
+}
+function applyCopy(map){
+  const title = map['제목'] || '';
+  if (title){
+    const h1 = document.getElementById('tp-title');
+    if (h1) h1.textContent = title;
+    document.title = title + ' — 경이와 믿음';
+    setMetaContent('og:site_name', title);
+    setMetaContent('og:title', title + ' — 경이와 믿음');
+    setMetaContent('twitter:title', title + ' — 경이와 믿음');
+  }
+  const sub = map['부제'] || '';
+  if (sub){
+    const st = document.getElementById('tp-subtitle');
+    if (st) st.textContent = sub;
+    setMetaContent('description', sub + ' — 경이와믿음');
+    setMetaContent('og:description', sub + ' — 경이와믿음');
+    setMetaContent('twitter:description', sub + ' — 경이와믿음');
+  }
+  const pref = map['서문'] || '';
+  const pf = document.getElementById('tp-preface');
+  if (pref && pf){
+    const raw = pref.replace(/\r\n?/g, '\n').split('\n');
+    let a = 0, b = raw.length - 1;
+    while (a <= b && raw[a].trim() === '') a++;
+    while (b >= a && raw[b].trim() === '') b--;
+    const lines = raw.slice(a, b + 1);
+    if (lines.some(line => line.trim())){
+      pf.textContent = '';
+      lines.forEach(line => {
+        if (line.trim() === ''){
+          const gap = document.createElement('span');
+          gap.className = 'preface-gap';
+          gap.setAttribute('aria-hidden', 'true');
+          pf.appendChild(gap);
+        } else {
+          const sp = document.createElement('span');
+          sp.textContent = line.trim();
+          pf.appendChild(sp);
+        }
+      });
+    }
+  }
+  setChronText('chron-2010', map['연표_2010'] || '', null);
+  setChronText('chron-2019', map['연표_2019'] || '', 'start:판교책방.');
+  setChronText('chron-now', map['연표_지금'] || '', 'word:원더노트');
+  const foot = map['목차_안내'] || '';
+  if (foot){ const f = document.getElementById('toc-foot'); if (f) f.textContent = foot; }
+}
+async function loadCopy(){
+  let rows = null;
+  const isFile = (location.protocol === 'file:');
+  if (!isFile){
+    try { rows = await readCsv(TAB_COPY); } catch (e){}
+  }
+  if (!rows || !rows.length){
+    try { rows = await readJsonp(TAB_COPY); } catch (e){}
+  }
+  if (rows && rows.length){
+    const map = copyFromRows(rows);
+    if (Object.keys(map).length) applyCopy(map);
+  }
+}
+
 /* ══════════ 길찾기 ══════════ */
 function show(view){
   ['view-index','view-spread','view-appendix'].forEach(id => {
@@ -991,6 +1094,7 @@ async function loadSheet(){
 
 window.addEventListener('hashchange', route);
 renderAll();
+loadCopy();
 loadSheet();
 </script>
 </body>
