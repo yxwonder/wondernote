@@ -115,8 +115,8 @@
     font-size:14.5px;line-height:2.05;color:var(--ink-soft);
     text-wrap:balance;
   }
-  .preface span{display:block}
-  .preface .preface-gap{display:block;height:.95em}
+  .preface span,.ap-lede span{display:block}
+  .preface .preface-gap,.ap-lede .preface-gap{display:block;height:.95em}
   /* 의미 단위로 한 줄씩 끊는다 (모든 폭에서 같은 자리). 블록 안은 text-wrap:balance가 고르게 나눠 '바라며.'만 홀로 떨어지지 않는다 */
 
   /* 연표 — 오른쪽 판권지 */
@@ -487,7 +487,7 @@
       <h2>부록 · 판교책방의 서가</h2>
       <span class="n" id="ap-count"></span>
     </section>
-    <p class="ap-lede">2019년부터 사람들과 책을 놓고 모이던 자리. 모임마다 한 서가씩, 그대로 옮겨 두었습니다. 위 목차의 책들 가운데 이 서가에서 이어 온 책에는 작은 주석이 붙어 있습니다.</p>
+    <p class="ap-lede" id="ap-lede">2019년부터 사람들과 책을 놓고 모이던 자리. 모임마다 한 서가씩, 그대로 옮겨 두었습니다. 위 목차의 책들 가운데 이 서가에서 이어 온 책에는 작은 주석이 붙어 있습니다.</p>
     <ol class="ap-list" id="ap-list"></ol>
   </main>
 
@@ -913,6 +913,30 @@ function renderAppendix(){
 
 /* ══════════ 표제지 문구 (문구_설정 탭) ══════════ */
 /* 기본 HTML의 문구가 곧 폴백 — 시트를 못 읽거나 빈 칸이면 그대로 둔다 */
+/* 여러 줄 문구: 엔터 1번=줄바꿈(span), 엔터 2번(빈 줄)=한 줄 띄우기(preface-gap) */
+function renderCopyLines(el, text){
+  if (!el || !text) return false;
+  const raw = text.replace(/\r\n?/g, '\n').split('\n');
+  let a = 0, b = raw.length - 1;
+  while (a <= b && raw[a].trim() === '') a++;
+  while (b >= a && raw[b].trim() === '') b--;
+  const lines = raw.slice(a, b + 1);
+  if (!lines.some(line => line.trim())) return false;
+  el.textContent = '';
+  lines.forEach(line => {
+    if (line.trim() === ''){
+      const gap = document.createElement('span');
+      gap.className = 'preface-gap';
+      gap.setAttribute('aria-hidden', 'true');
+      el.appendChild(gap);
+    } else {
+      const sp = document.createElement('span');
+      sp.textContent = line.trim();
+      el.appendChild(sp);
+    }
+  });
+  return true;
+}
 function copyFromRows(rows){
   const map = {};
   rowsToObjects(rows).forEach(o => {
@@ -967,34 +991,14 @@ function applyCopy(map){
     setMetaContent('twitter:description', sub + ' — 경이와믿음');
   }
   const pref = map['서문'] || '';
-  const pf = document.getElementById('tp-preface');
-  if (pref && pf){
-    const raw = pref.replace(/\r\n?/g, '\n').split('\n');
-    let a = 0, b = raw.length - 1;
-    while (a <= b && raw[a].trim() === '') a++;
-    while (b >= a && raw[b].trim() === '') b--;
-    const lines = raw.slice(a, b + 1);
-    if (lines.some(line => line.trim())){
-      pf.textContent = '';
-      lines.forEach(line => {
-        if (line.trim() === ''){
-          const gap = document.createElement('span');
-          gap.className = 'preface-gap';
-          gap.setAttribute('aria-hidden', 'true');
-          pf.appendChild(gap);
-        } else {
-          const sp = document.createElement('span');
-          sp.textContent = line.trim();
-          pf.appendChild(sp);
-        }
-      });
-    }
-  }
+  if (pref) renderCopyLines(document.getElementById('tp-preface'), pref);
   setChronText('chron-2010', map['연표_2010'] || '', null);
   setChronText('chron-2019', map['연표_2019'] || '', 'start:판교책방.');
   setChronText('chron-now', map['연표_지금'] || '', 'word:원더노트');
   const foot = map['목차_안내'] || '';
   if (foot){ const f = document.getElementById('toc-foot'); if (f) f.textContent = foot; }
+  const apLede = map['부록_안내'] || '';
+  if (apLede) renderCopyLines(document.getElementById('ap-lede'), apLede);
 }
 async function loadCopy(){
   let rows = null;
